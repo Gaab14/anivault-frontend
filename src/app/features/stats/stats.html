@@ -1,0 +1,187 @@
+<!-- Header -->
+<div class="mb-8">
+  <h1 class="font-syne text-2xl font-bold text-text">Mis estadísticas</h1>
+  <p class="text-dim text-sm mt-1">Un resumen de tu actividad en AniVault.</p>
+</div>
+
+<!-- Loading -->
+@if (loading()) {
+  <div class="flex justify-center items-center py-24" role="status" aria-label="Cargando estadísticas">
+    <div class="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+  </div>
+}
+
+<!-- Error -->
+@if (error()) {
+  <div class="text-center py-24" role="alert">
+    <p class="text-text-muted text-sm">{{ error() }}</p>
+  </div>
+}
+
+<!-- Empty -->
+@if (!loading() && !error() && total() === 0) {
+  <div class="flex flex-col items-center gap-4 py-24 text-center">
+    <p class="text-text-muted text-sm">Todavía no tienes animes en tu vault.</p>
+    <a routerLink="/search" class="btn-primary">Agregar anime</a>
+  </div>
+}
+
+@if (!loading() && !error() && total() > 0) {
+  <!-- Summary cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    <div class="card p-4 text-center">
+      <p class="font-syne text-3xl font-bold text-text">{{ total() }}</p>
+      <p class="text-dim text-[12px] mt-1">Total</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="font-syne text-3xl font-bold text-watching">{{ watching() }}</p>
+      <p class="text-dim text-[12px] mt-1">Viendo</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="font-syne text-3xl font-bold text-completed">{{ completed() }}</p>
+      <p class="text-dim text-[12px] mt-1">Completados</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="font-syne text-3xl font-bold text-text">{{ totalHoursWatched() }}h</p>
+      <p class="text-dim text-[12px] mt-1">Horas vistas</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Status breakdown -->
+    <section class="card p-5" aria-label="Desglose por estado">
+      <h2 class="font-syne font-bold text-text mb-4">Distribución</h2>
+      <div class="space-y-3">
+        <div>
+          <div class="flex justify-between text-[12px] mb-1">
+            <span class="flex items-center gap-1.5 text-watching">
+              <span class="w-2 h-2 rounded-full bg-watching" aria-hidden="true"></span>Viendo
+            </span>
+            <span class="text-dim">{{ watching() }} · {{ statusPercent().watching }}%</span>
+          </div>
+          <div class="h-1.5 bg-border rounded-full overflow-hidden" role="progressbar" [attr.aria-valuenow]="statusPercent().watching" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje viendo">
+            <div class="h-full bg-watching rounded-full" [style.width.%]="statusPercent().watching"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[12px] mb-1">
+            <span class="flex items-center gap-1.5 text-completed">
+              <span class="w-2 h-2 rounded-full bg-completed" aria-hidden="true"></span>Completados
+            </span>
+            <span class="text-dim">{{ completed() }} · {{ statusPercent().completed }}%</span>
+          </div>
+          <div class="h-1.5 bg-border rounded-full overflow-hidden" role="progressbar" [attr.aria-valuenow]="statusPercent().completed" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje completados">
+            <div class="h-full bg-completed rounded-full" [style.width.%]="statusPercent().completed"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[12px] mb-1">
+            <span class="flex items-center gap-1.5 text-pending">
+              <span class="w-2 h-2 rounded-full bg-pending" aria-hidden="true"></span>Pendientes
+            </span>
+            <span class="text-dim">{{ pending() }} · {{ statusPercent().pending }}%</span>
+          </div>
+          <div class="h-1.5 bg-border rounded-full overflow-hidden" role="progressbar" [attr.aria-valuenow]="statusPercent().pending" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje pendientes">
+            <div class="h-full bg-pending rounded-full" [style.width.%]="statusPercent().pending"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[12px] mb-1">
+            <span class="flex items-center gap-1.5 text-dropped">
+              <span class="w-2 h-2 rounded-full bg-dropped" aria-hidden="true"></span>Abandonados
+            </span>
+            <span class="text-dim">{{ dropped() }} · {{ statusPercent().dropped }}%</span>
+          </div>
+          <div class="h-1.5 bg-border rounded-full overflow-hidden" role="progressbar" [attr.aria-valuenow]="statusPercent().dropped" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje abandonados">
+            <div class="h-full bg-dropped rounded-full" [style.width.%]="statusPercent().dropped"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rating & Reaction -->
+    <div class="space-y-4">
+      @if (averageRating()) {
+        <section class="card p-5" aria-label="Puntuación promedio">
+          <h2 class="font-syne font-bold text-text mb-3">Puntuación promedio</h2>
+          <div class="flex items-end gap-2">
+            <span class="font-syne text-4xl font-bold text-text">{{ averageRating() }}</span>
+            <span class="text-dim text-sm mb-1">/ 10</span>
+          </div>
+          <div class="flex gap-0.5 mt-2" aria-label="Representación visual de la puntuación">
+            @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+              <div
+                class="h-1.5 flex-1 rounded-full"
+                [class]="i <= averageRating()! ? 'bg-accent' : 'bg-border'"
+                aria-hidden="true"
+              ></div>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="card p-5" aria-label="Reacciones">
+        <h2 class="font-syne font-bold text-text mb-3">Reacciones</h2>
+        <div class="flex gap-4">
+          <div class="text-center">
+            <p class="text-2xl" aria-hidden="true">❤️</p>
+            <p class="font-syne text-xl font-bold text-text">{{ reactionStats().LOVED }}</p>
+            <p class="text-dim text-[11px]">Amé</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl" aria-hidden="true">👍</p>
+            <p class="font-syne text-xl font-bold text-text">{{ reactionStats().LIKED }}</p>
+            <p class="text-dim text-[11px]">Gustó</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl" aria-hidden="true">😞</p>
+            <p class="font-syne text-xl font-bold text-text">{{ reactionStats().DISAPPOINTED }}</p>
+            <p class="text-dim text-[11px]">Decepcionó</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Top rated -->
+    @if (topRated().length > 0) {
+      <section class="card p-5" aria-label="Mejor puntuados">
+        <h2 class="font-syne font-bold text-text mb-4">Mejor puntuados</h2>
+        <ol class="space-y-3">
+          @for (anime of topRated(); track anime.id; let i = $index) {
+            <li class="flex items-center gap-3">
+              <span class="font-syne text-sm font-bold text-dim w-4 shrink-0">{{ i + 1 }}</span>
+              <img
+                [src]="anime.imageUrl"
+                [alt]="anime.title"
+                class="w-8 h-11 object-cover rounded"
+                loading="lazy"
+                width="32"
+                height="44"
+              />
+              <a
+                [routerLink]="['/vault', anime.id]"
+                class="text-[13px] text-text-muted hover:text-accent transition-colors line-clamp-1 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+              >{{ anime.title }}</a>
+              <span class="font-syne font-bold text-accent text-sm shrink-0">{{ anime.userRating }}/10</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <!-- Tags -->
+    @if (topTags().length > 0) {
+      <section class="card p-5" aria-label="Tags más usados">
+        <h2 class="font-syne font-bold text-text mb-4">Tags más usados</h2>
+        <div class="flex flex-wrap gap-2">
+          @for (t of topTags(); track t.tag) {
+            <span class="flex items-center gap-1.5 bg-surface border border-border rounded-full px-3 py-1 text-[12px] text-text-muted">
+              {{ t.tag }}
+              <span class="text-dim text-[11px]">{{ t.count }}</span>
+            </span>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

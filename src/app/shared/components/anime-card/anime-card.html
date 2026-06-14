@@ -1,0 +1,70 @@
+<a
+  [routerLink]="['/vault', anime().id]"
+  class="group flex flex-col rounded-xl overflow-hidden bg-card border border-border hover:border-border-hover transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+  [attr.aria-label]="'Ver detalles de ' + anime().title"
+>
+  <div class="relative overflow-hidden aspect-2/3">
+    <img
+      [src]="anime().imageUrl"
+      [alt]="anime().title"
+      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+      width="230"
+      height="345"
+    />
+    <div class="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent"></div>
+
+    <div class="absolute top-2 left-2">
+      <app-status-badge [status]="anime().status" />
+    </div>
+
+    @if (anime().malScore) {
+      <div class="absolute top-2 right-2 flex items-center gap-1 bg-black/60 backdrop-blur-sm rounded-full px-2 py-0.5">
+        <svg class="w-3 h-3 text-yellow-400 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+        </svg>
+        <span class="text-xs text-white font-medium">{{ anime().malScore }}</span>
+      </div>
+    }
+
+    @if (anime().userRating) {
+      <div class="absolute bottom-2 right-2 bg-accent/90 backdrop-blur-sm rounded-full px-2 py-0.5">
+        <span class="text-xs text-white font-semibold">★ {{ anime().userRating }}/10</span>
+      </div>
+    }
+  </div>
+
+  <div class="flex flex-col gap-1 p-3 flex-1">
+    <h3 class="text-[13px] font-medium text-text line-clamp-2 leading-snug group-hover:text-accent transition-colors">
+      {{ anime().title }}
+    </h3>
+
+    @if (anime().year || anime().type) {
+      <p class="text-[11px] text-dim">
+        {{ anime().type }}@if (anime().year) { · {{ anime().year }}}
+      </p>
+    }
+
+    @if (progress()) {
+      <div class="mt-auto pt-2">
+        <div class="flex justify-between text-[11px] text-dim mb-1">
+          <span>Ep {{ progress()!.current }} / {{ progress()!.total || '?' }}</span>
+          <span>{{ progressPercent() }}%</span>
+        </div>
+        <div
+          class="h-0.5 bg-border rounded-full overflow-hidden"
+          role="progressbar"
+          [attr.aria-valuenow]="progressPercent()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="'Progreso de ' + anime().title"
+        >
+          <div
+            class="h-full bg-accent rounded-full transition-all"
+            [style.width.%]="progressPercent()"
+          ></div>
+        </div>
+      </div>
+    }
+  </div>
+</a>

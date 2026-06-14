@@ -1,0 +1,140 @@
+<div class="min-h-screen flex items-center justify-center px-4">
+  <div class="w-full max-w-sm">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <h1 class="font-syne text-3xl font-bold text-text">
+        Ani<span class="text-accent">Vault</span><span class="inline-block w-2 h-2 bg-accent rounded-full align-middle ml-0.5"></span>
+      </h1>
+      <p class="text-dim text-sm mt-2">Tu watchlist personal de anime</p>
+    </div>
+
+    <div class="card p-6">
+      <!-- Tabs -->
+      <div class="flex mb-6 bg-bg rounded-lg p-1">
+        <button
+          type="button"
+          [class]="!isRegister() ? 'tab-active' : 'tab-inactive'"
+          (click)="toggleMode()"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          type="button"
+          [class]="isRegister() ? 'tab-active' : 'tab-inactive'"
+          (click)="toggleMode()"
+        >
+          Registrarse
+        </button>
+      </div>
+
+      <!-- Error -->
+      @if (error()) {
+        <div class="mb-4 p-3 rounded-lg bg-dropped/10 border border-dropped/25 text-dropped text-sm" role="alert">
+          {{ error() }}
+        </div>
+      }
+
+      <!-- Login Form -->
+      @if (!isRegister()) {
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-sm text-text-muted mb-1.5">Usuario</label>
+            <input
+              id="login-username"
+              formControlName="username"
+              type="text"
+              autocomplete="username"
+              class="input-field"
+              placeholder="tu_usuario"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-sm text-text-muted mb-1.5">Contraseña</label>
+            <input
+              id="login-password"
+              formControlName="password"
+              type="password"
+              autocomplete="current-password"
+              class="input-field"
+              placeholder="••••••••"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary w-full justify-center"
+            [disabled]="loginForm.invalid || loading()"
+          >
+            @if (loading()) {
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              Entrando...
+            } @else {
+              Iniciar sesión
+            }
+          </button>
+        </form>
+      }
+
+      <!-- Register Form -->
+      @if (isRegister()) {
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="space-y-4">
+          <div>
+            <label for="register-username" class="block text-sm text-text-muted mb-1.5">Usuario</label>
+            <input
+              id="register-username"
+              formControlName="username"
+              type="text"
+              autocomplete="username"
+              class="input-field"
+              placeholder="tu_usuario"
+            />
+          </div>
+
+          <div>
+            <label for="register-email" class="block text-sm text-text-muted mb-1.5">Email</label>
+            <input
+              id="register-email"
+              formControlName="email"
+              type="email"
+              autocomplete="email"
+              class="input-field"
+              placeholder="tu@email.com"
+            />
+          </div>
+
+          <div>
+            <label for="register-password" class="block text-sm text-text-muted mb-1.5">Contraseña</label>
+            <input
+              id="register-password"
+              formControlName="password"
+              type="password"
+              autocomplete="new-password"
+              class="input-field"
+              placeholder="Mínimo 8 caracteres"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary w-full justify-center"
+            [disabled]="registerForm.invalid || loading()"
+          >
+            @if (loading()) {
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              Creando cuenta...
+            } @else {
+              Crear cuenta
+            }
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</div>

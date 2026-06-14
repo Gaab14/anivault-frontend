@@ -1,0 +1,87 @@
+<!-- Filter tabs -->
+<div class="flex flex-wrap items-center gap-2 border-b border-border pb-4 mb-6">
+  @for (f of filters; track f.value) {
+    <button
+      [class]="activeFilter() === f.value
+        ? 'flex items-center gap-1.5 px-3 h-8 rounded-lg text-[13px] font-medium text-text bg-surface border border-border-hover'
+        : 'flex items-center gap-1.5 px-3 h-8 rounded-lg text-[13px] text-dim border border-transparent hover:text-text-muted transition-colors'"
+      (click)="setFilter(f.value)"
+      [attr.aria-pressed]="activeFilter() === f.value"
+    >
+      @if (f.color) {
+        <span class="w-1.5 h-1.5 rounded-full" [style.background-color]="f.color" aria-hidden="true"></span>
+      }
+      {{ f.label }}
+      <span
+        [class]="activeFilter() === f.value
+          ? 'bg-accent/20 text-accent text-[11px] px-1.5 py-px rounded-full font-medium'
+          : 'bg-surface text-dim text-[11px] px-1.5 py-px rounded-full'"
+      >
+        {{ countByStatus()[f.value] }}
+      </span>
+    </button>
+  }
+
+  <div class="ml-auto">
+    <label for="vault-search" class="sr-only">Buscar en el vault</label>
+    <div class="relative">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-dim pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input
+        id="vault-search"
+        type="search"
+        placeholder="Buscar en tu vault..."
+        (input)="onSearch($event)"
+        class="h-8 w-56 bg-bg border border-border rounded-lg pl-8 pr-3 text-[13px] text-text placeholder-dim focus:outline-none focus:border-accent transition-colors"
+      />
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+@if (loading()) {
+  <div class="flex justify-center items-center py-24" role="status" aria-label="Cargando vault">
+    <div class="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+  </div>
+}
+
+<!-- Error -->
+@if (error()) {
+  <div class="flex flex-col items-center gap-3 py-24 text-center" role="alert">
+    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <p class="text-text-muted text-sm">{{ error() }}</p>
+    <p class="text-dim text-xs">Asegurate de que el backend esté corriendo en el puerto 8080.</p>
+  </div>
+}
+
+<!-- Empty state -->
+@if (!loading() && !error() && filteredAnimes().length === 0) {
+  <div class="flex flex-col items-center gap-4 py-24 text-center">
+    @if (animes().length === 0) {
+      <svg class="w-12 h-12 text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+      </svg>
+      <div>
+        <p class="text-text-muted font-medium">Tu vault está vacío</p>
+        <p class="text-dim text-sm mt-1">Busca animes y agrégalos a tu colección.</p>
+      </div>
+      <a routerLink="/search" class="btn-primary">Buscar anime</a>
+    } @else {
+      <p class="text-text-muted text-sm">No hay resultados para tu búsqueda.</p>
+    }
+  </div>
+}
+
+<!-- Grid -->
+@if (!loading() && !error() && filteredAnimes().length > 0) {
+  <section aria-label="Tu colección de anime">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+      @for (anime of filteredAnimes(); track anime.id) {
+        <app-anime-card [anime]="anime" />
+      }
+    </div>
+  </section>
+}

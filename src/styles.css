@@ -1,1 +1,68 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', ui-sans-serif, sans-serif;
+  --font-syne: 'Syne', ui-sans-serif, sans-serif;
+
+  --color-bg: #13131a;
+  --color-surface: #18181f;
+  --color-card: #1e1e28;
+  --color-border: #2a2a38;
+  --color-border-hover: #3a3a48;
+
+  --color-accent: #e85d4a;
+  --color-accent-hover: #d44e3c;
+
+  --color-text: #f0f0f5;
+  --color-text-muted: #c0c0c8;
+  --color-dim: #55555f;
+
+  --color-watching: #4ade80;
+  --color-completed: #60a5fa;
+  --color-pending: #fbbf24;
+  --color-dropped: #f87171;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply flex items-center gap-1.5 px-4 h-9 bg-accent rounded-lg text-sm font-medium text-white hover:bg-accent-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply flex items-center gap-1.5 px-3 h-9 bg-transparent rounded-lg text-sm text-text-muted border border-border hover:border-border-hover hover:text-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent;
+  }
+
+  .badge-watching {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-watching/15 text-watching ring-1 ring-watching/25;
+  }
+
+  .badge-completed {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-completed/15 text-completed ring-1 ring-completed/25;
+  }
+
+  .badge-pending {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-pending/15 text-pending ring-1 ring-pending/25;
+  }
+
+  .badge-dropped {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-dropped/15 text-dropped ring-1 ring-dropped/25;
+  }
+
+  .input-field {
+    @apply w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text placeholder-dim focus:outline-none focus:border-accent transition-colors;
+  }
+
+  .card {
+    @apply bg-card border border-border rounded-xl;
+  }
+}

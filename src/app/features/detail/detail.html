@@ -1,0 +1,295 @@
+<!-- Back -->
+<div class="mb-6">
+  <a routerLink="/" class="inline-flex items-center gap-1.5 text-[13px] text-dim hover:text-text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Volver al vault
+  </a>
+</div>
+
+<!-- Loading -->
+@if (loading()) {
+  <div class="flex justify-center items-center py-24" role="status" aria-label="Cargando anime">
+    <div class="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+  </div>
+}
+
+<!-- Error -->
+@if (error() && !anime()) {
+  <div class="flex flex-col items-center gap-3 py-24 text-center" role="alert">
+    <p class="text-text-muted text-sm">{{ error() }}</p>
+    <a routerLink="/" class="btn-ghost text-sm">Volver al vault</a>
+  </div>
+}
+
+<!-- Content -->
+@if (anime()) {
+  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
+
+    <!-- Left: Poster + info -->
+    <aside>
+      <img
+        [src]="anime()!.imageUrl"
+        [alt]="anime()!.title"
+        class="w-full max-w-70 aspect-2/3 object-cover rounded-xl border border-border"
+        loading="eager"
+        width="280"
+        height="420"
+      />
+
+      <div class="mt-4 space-y-2 text-[13px]">
+        @if (anime()!.studio) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">Estudio</span>
+            <span class="text-text-muted">{{ anime()!.studio }}</span>
+          </div>
+        }
+        @if (anime()!.year) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">Año</span>
+            <span class="text-text-muted">{{ anime()!.year }}</span>
+          </div>
+        }
+        @if (anime()!.totalEpisodes) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">Episodios</span>
+            <span class="text-text-muted">{{ anime()!.totalEpisodes }}</span>
+          </div>
+        }
+        @if (anime()!.episodeDuration) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">Duración</span>
+            <span class="text-text-muted">{{ anime()!.episodeDuration }} min/ep</span>
+          </div>
+        }
+        @if (anime()!.genre) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">Género</span>
+            <span class="text-text-muted">{{ anime()!.genre }}</span>
+          </div>
+        }
+        @if (anime()!.malScore) {
+          <div class="flex gap-2">
+            <span class="text-dim w-20 shrink-0">MAL Score</span>
+            <span class="text-yellow-400">★ {{ anime()!.malScore }}</span>
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Right: Details + form -->
+    <div class="space-y-6">
+      <!-- Title & status -->
+      <div>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h1 class="font-syne text-2xl font-bold text-text leading-tight">{{ anime()!.title }}</h1>
+            @if (anime()!.titleJapanese) {
+              <p class="text-dim text-sm mt-0.5">{{ anime()!.titleJapanese }}</p>
+            }
+          </div>
+          <app-status-badge [status]="anime()!.status" />
+        </div>
+
+        @if (anime()!.synopsis) {
+          <p class="text-text-muted text-[13px] leading-relaxed mt-3 line-clamp-4">{{ anime()!.synopsis }}</p>
+        }
+      </div>
+
+      <!-- Edit form -->
+      <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5" aria-label="Editar progreso">
+        <div class="bg-surface border border-border rounded-xl p-5 space-y-5">
+          <h2 class="font-syne font-bold text-text text-base">Mi progreso</h2>
+
+          <!-- Status + Episode -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="status" class="block text-[12px] text-dim mb-1.5">Estado</label>
+              <select id="status" formControlName="status" class="input-field text-sm">
+                @for (opt of statusOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="currentEpisode" class="block text-[12px] text-dim mb-1.5">
+                Episodio actual
+                @if (anime()!.totalEpisodes) { <span class="text-dim">/ {{ anime()!.totalEpisodes }}</span> }
+              </label>
+              <input
+                id="currentEpisode"
+                type="number"
+                formControlName="currentEpisode"
+                [attr.max]="anime()!.totalEpisodes || null"
+                min="0"
+                class="input-field text-sm"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Rating -->
+          <div>
+            <label for="userRating" class="block text-[12px] text-dim mb-1.5">Mi puntuación (1–10)</label>
+            <input
+              id="userRating"
+              type="number"
+              formControlName="userRating"
+              min="1"
+              max="10"
+              class="input-field text-sm w-28"
+              placeholder="–"
+            />
+          </div>
+
+          <!-- Reaction -->
+          <div>
+            <p class="text-[12px] text-dim mb-2" id="reaction-label">Reacción</p>
+            <div class="flex gap-2" role="group" aria-labelledby="reaction-label">
+              @for (r of reactionOptions; track r.value) {
+                <button
+                  type="button"
+                  [class]="form.value.reaction === r.value
+                    ? 'flex items-center gap-1.5 px-3 h-8 rounded-lg text-[12px] border bg-accent/10 border-accent text-accent'
+                    : 'flex items-center gap-1.5 px-3 h-8 rounded-lg text-[12px] border border-border text-dim hover:border-border-hover hover:text-text-muted transition-colors'"
+                  (click)="setReaction(r.value)"
+                  [attr.aria-pressed]="form.value.reaction === r.value"
+                >
+                  <span aria-hidden="true">{{ r.emoji }}</span>
+                  {{ r.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Would recommend -->
+          <div class="flex items-center gap-3">
+            <label class="relative inline-flex items-center cursor-pointer" for="wouldRecommend">
+              <input
+                id="wouldRecommend"
+                type="checkbox"
+                formControlName="wouldRecommend"
+                class="sr-only peer"
+                [attr.aria-checked]="form.value.wouldRecommend"
+              />
+              <div class="w-9 h-5 bg-border rounded-full peer peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+              <span class="ml-2 text-[13px] text-text-muted">La recomendaría</span>
+            </label>
+          </div>
+
+          <!-- Dates -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="startedDate" class="block text-[12px] text-dim mb-1.5">Fecha de inicio</label>
+              <input id="startedDate" type="date" formControlName="startedDate" class="input-field text-sm" />
+            </div>
+            <div>
+              <label for="completedDate" class="block text-[12px] text-dim mb-1.5">Fecha de fin</label>
+              <input id="completedDate" type="date" formControlName="completedDate" class="input-field text-sm" />
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div>
+            <label for="tagInput" class="block text-[12px] text-dim mb-1.5">Tags</label>
+            <div class="flex gap-2 flex-wrap mb-2">
+              @for (tag of form.value.tags ?? []; track tag) {
+                <span class="flex items-center gap-1 bg-surface border border-border rounded-full px-2.5 py-0.5 text-[11px] text-text-muted">
+                  {{ tag }}
+                  <button
+                    type="button"
+                    (click)="removeTag(tag)"
+                    class="text-dim hover:text-text-muted transition-colors focus-visible:outline-none"
+                    [attr.aria-label]="'Eliminar tag ' + tag"
+                  >✕</button>
+                </span>
+              }
+            </div>
+            <div class="flex gap-2">
+              <input
+                id="tagInput"
+                type="text"
+                [value]="tagInput()"
+                (input)="onTagInput($event)"
+                (keydown)="onTagKeydown($event)"
+                placeholder="Agregar tag..."
+                class="input-field text-sm flex-1"
+              />
+              <button
+                type="button"
+                (click)="addTag()"
+                class="px-3 h-9 bg-surface border border-border rounded-lg text-[12px] text-text-muted hover:border-border-hover transition-colors"
+              >Agregar</button>
+            </div>
+          </div>
+
+          <!-- Review -->
+          <div>
+            <label for="userReview" class="block text-[12px] text-dim mb-1.5">Mi reseña</label>
+            <textarea
+              id="userReview"
+              formControlName="userReview"
+              rows="4"
+              placeholder="¿Qué te pareció?"
+              class="input-field text-sm resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        @if (error() && anime()) {
+          <p class="text-red-400 text-[12px]" role="alert">{{ error() }}</p>
+        }
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <button
+            type="submit"
+            [disabled]="saving() || form.invalid"
+            class="btn-primary"
+          >
+            @if (saving()) {
+              <div class="w-3.5 h-3.5 border border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
+              Guardando...
+            } @else {
+              Guardar cambios
+            }
+          </button>
+
+          @if (saveSuccess()) {
+            <span class="text-[12px] text-watching flex items-center gap-1" role="status">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Guardado
+            </span>
+          }
+
+          <div class="ml-auto flex items-center gap-2">
+            @if (confirmDelete()) {
+              <span class="text-[12px] text-text-muted">¿Eliminar definitivamente?</span>
+              <button
+                type="button"
+                (click)="deleteAnime()"
+                [disabled]="deleting()"
+                class="px-3 h-8 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg text-[12px] hover:bg-red-500 hover:text-white transition-colors"
+              >Sí, eliminar</button>
+              <button
+                type="button"
+                (click)="cancelDelete()"
+                class="px-3 h-8 btn-ghost text-[12px]"
+              >Cancelar</button>
+            } @else {
+              <button
+                type="button"
+                (click)="deleteAnime()"
+                class="px-3 h-8 text-[12px] text-dim hover:text-red-400 transition-colors"
+                aria-label="Eliminar anime del vault"
+              >Eliminar</button>
+            }
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+}
